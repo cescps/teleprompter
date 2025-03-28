@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let timer = null;
     let elapsedSeconds = 0;
     let totalSeconds = 0;
+    let scrollPixelsPerSecond = scrollSpeed * 20; // Add this line to track current pixel scroll rate
 
     // Initialize
     pauseButton.disabled = true;
@@ -50,28 +51,112 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Play button
     playButton.addEventListener('click', function() {
+        togglePlayPause();
+    });
+
+    // Pause button
+    pauseButton.addEventListener('click', function() {
+        togglePlayPause();
+    });
+
+    // Reset button
+    resetButton.addEventListener('click', function() {
+        resetTeleprompter();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(event) {
+        // Prevent default actions for these keys to avoid scrolling the page
+        if(['ArrowUp', 'ArrowDown', ' ', 'r', 'R'].includes(event.key)) {
+            event.preventDefault();
+        }
+        
+        switch(event.key) {
+            case 'ArrowUp':
+                // Increase speed
+                if(scrollSpeed < 10) {
+                    scrollSpeed++;
+                    speedControl.value = scrollSpeed;
+                    updateSpeedDisplay();
+                    updateScrollPixelsPerSecond();
+                }
+                break;
+            case 'ArrowDown':
+                // Decrease speed
+                if(scrollSpeed > 1) {
+                    scrollSpeed--;
+                    speedControl.value = scrollSpeed;
+                    updateSpeedDisplay();
+                    updateScrollPixelsPerSecond();
+                }
+                break;
+            case ' ':
+                // Toggle play/pause
+                togglePlayPause();
+                break;
+            case 'r':
+            case 'R':
+                // Reset
+                resetTeleprompter();
+                break;
+        }
+    });
+
+    // Speed control - updated to work in real-time
+    speedControl.addEventListener('input', function() {
+        scrollSpeed = parseInt(this.value);
+        updateSpeedDisplay();
+        updateScrollPixelsPerSecond();
+    });
+
+    // Font size control
+    fontSizeControl.addEventListener('input', function() {
+        fontSize = parseInt(this.value);
+        updateFontSize();
+    });
+
+    // Margin control
+    marginControl.addEventListener('input', function() {
+        marginSize = parseInt(this.value);
+        updateMargins();
+    });
+
+    // Helper functions
+    function togglePlayPause() {
         if(teleprompterContent.textContent.trim() === 'Load your script to begin...') {
             alert('Please load a script first!');
             return;
         }
         
-        isPlaying = true;
-        playButton.disabled = true;
-        pauseButton.disabled = false;
-        
-        // Start timer
-        let timerCounter = 0;
-        timer = setInterval(function() {
-            timerCounter++;
-            if (timerCounter % 10 === 0) { // Update timer display once per second
-                elapsedSeconds++;
-                updateTimerDisplay();
-            }
-        }, 100);
-        
-        // Use requestAnimationFrame for smoother scrolling
+        if(isPlaying) {
+            // Pause
+            isPlaying = false;
+            playButton.disabled = false;
+            pauseButton.disabled = true;
+            clearInterval(timer);
+        } else {
+            // Play
+            isPlaying = true;
+            playButton.disabled = true;
+            pauseButton.disabled = false;
+            
+            // Start timer
+            let timerCounter = 0;
+            timer = setInterval(function() {
+                timerCounter++;
+                if (timerCounter % 10 === 0) { // Update timer display once per second
+                    elapsedSeconds++;
+                    updateTimerDisplay();
+                }
+            }, 100);
+            
+            // Use requestAnimationFrame for smoother scrolling
+            startSmoothScroll();
+        }
+    }
+    
+    function startSmoothScroll() {
         let lastTimestamp = null;
-        let scrollPixelsPerSecond = scrollSpeed * 20; // Convert slider value to pixels per second
         
         function smoothScroll(timestamp) {
             if (!isPlaying) return;
@@ -102,18 +187,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         requestAnimationFrame(smoothScroll);
-    });
-
-    // Pause button
-    pauseButton.addEventListener('click', function() {
-        isPlaying = false;
-        playButton.disabled = false;
-        pauseButton.disabled = true;
-        clearInterval(timer);
-    });
-
-    // Reset button
-    resetButton.addEventListener('click', function() {
+    }
+    
+    function resetTeleprompter() {
         isPlaying = false;
         playButton.disabled = false;
         pauseButton.disabled = true;
@@ -121,27 +197,12 @@ document.addEventListener('DOMContentLoaded', function() {
         teleprompterDisplay.scrollTop = 0;
         elapsedSeconds = 0;
         updateTimerDisplay();
-    });
+    }
+    
+    function updateScrollPixelsPerSecond() {
+        scrollPixelsPerSecond = scrollSpeed * 20;
+    }
 
-    // Speed control
-    speedControl.addEventListener('input', function() {
-        scrollSpeed = parseInt(this.value);
-        speedValue.textContent = scrollSpeed;
-    });
-
-    // Font size control
-    fontSizeControl.addEventListener('input', function() {
-        fontSize = parseInt(this.value);
-        updateFontSize();
-    });
-
-    // Margin control
-    marginControl.addEventListener('input', function() {
-        marginSize = parseInt(this.value);
-        updateMargins();
-    });
-
-    // Helper functions
     function updateFontSize() {
         teleprompterContent.style.fontSize = `${fontSize}px`;
         fontSizeValue.textContent = `${fontSize}px`;
