@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Elements del DOM
+    // DOM Elements
     const textDisplay = document.getElementById('prompter-text');
     const textInput = document.getElementById('input-text');
     const loadTextBtn = document.getElementById('load-text');
@@ -12,93 +12,84 @@ document.addEventListener('DOMContentLoaded', () => {
     const fontSizeValue = document.getElementById('font-size-value');
     const darkModeToggle = document.getElementById('dark-mode-toggle');
 
-    // Variables d'estat
+    // State variables
     let isPlaying = false;
     let scrollInterval;
-    let scrollSpeed = 35; // píxels per segon
     let currentPosition = 0;
     let darkMode = localStorage.getItem('darkMode') === 'enabled';
 
-    // Dark mode initialization
+    // Initialize dark mode
     if (darkMode) {
         document.body.classList.add('dark-mode');
-        darkModeToggle.innerHTML = '<span class="icon">☀️</span>';
+        darkModeToggle.textContent = '☀️';
     }
 
-    // Dark mode toggle
-    darkModeToggle.addEventListener('click', () => {
-        darkMode = !darkMode;
-        if (darkMode) {
-            document.body.classList.add('dark-mode');
-            localStorage.setItem('darkMode', 'enabled');
-            darkModeToggle.innerHTML = '<span class="icon">☀️</span>';
-        } else {
-            document.body.classList.remove('dark-mode');
-            localStorage.setItem('darkMode', 'disabled');
-            darkModeToggle.innerHTML = '<span class="icon">🌓</span>';
-        }
-    });
-
-    // Funcionalitat principal
+    // Update display text
     function updateDisplay() {
         const formattedText = textInput.value
             .replace(/\n/g, '<br>')
             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
         
         textDisplay.innerHTML = formattedText || 'El text apareixerà aquí...';
-        textDisplay.style.transform = `translateY(0)`;
+        textDisplay.style.transform = 'translateY(0)';
         currentPosition = 0;
 
-        // Centrem el text verticalment al començar
-        const displayHeight = document.querySelector('.text-display').offsetHeight;
+        // Center text vertically on start
+        const displayHeight = document.querySelector('.prompter-window').offsetHeight;
         textDisplay.style.top = `${displayHeight / 2}px`;
     }
 
+    // Play/pause functionality
     function togglePlayPause() {
         if (isPlaying) {
             pauseScrolling();
-            playPauseBtn.innerHTML = '<span class="icon">▶</span>';
+            playPauseBtn.textContent = '▶';
         } else {
             startScrolling();
-            playPauseBtn.innerHTML = '<span class="icon">❚❚</span>';
+            playPauseBtn.textContent = '❚❚';
         }
         isPlaying = !isPlaying;
     }
 
+    // Start scrolling
     function startScrolling() {
         clearInterval(scrollInterval);
         scrollInterval = setInterval(() => {
             currentPosition -= getSpeedValue() / 10;
             textDisplay.style.transform = `translateY(${currentPosition}px)`;
 
-            // Aturem l'scroll quan s'arriba al final del text
+            // Stop scrolling when the text ends
             const textBottom = textDisplay.offsetHeight + currentPosition;
-            const displayHeight = document.querySelector('.text-display').offsetHeight;
+            const displayHeight = document.querySelector('.prompter-window').offsetHeight;
             
             if (textBottom <= displayHeight / 2) {
                 pauseScrolling();
-                playPauseBtn.innerHTML = '<span class="icon">▶</span>';
+                playPauseBtn.textContent = '▶';
                 isPlaying = false;
             }
         }, 20);
     }
 
+    // Pause scrolling
     function pauseScrolling() {
         clearInterval(scrollInterval);
     }
 
+    // Stop scrolling
     function stopScrolling() {
         pauseScrolling();
-        textDisplay.style.transform = `translateY(0)`;
+        textDisplay.style.transform = 'translateY(0)';
         currentPosition = 0;
-        playPauseBtn.innerHTML = '<span class="icon">▶</span>';
+        playPauseBtn.textContent = '▶';
         isPlaying = false;
     }
 
+    // Get speed value
     function getSpeedValue() {
         return Number(speedControl.value);
     }
 
+    // Update speed text
     function updateSpeedText() {
         const val = getSpeedValue();
         let speedText;
@@ -112,56 +103,44 @@ document.addEventListener('DOMContentLoaded', () => {
         speedValue.textContent = speedText;
     }
 
+    // Update font size
     function updateFontSize() {
         const fontSize = fontSizeControl.value + 'px';
         textDisplay.style.fontSize = fontSize;
         fontSizeValue.textContent = fontSize;
     }
 
-    // Afegim efectes visuals d'estil Ghibli
-    function addGhibliEffects() {
-        // Afegir animació d'un Soot Sprite vagant per la pàgina
-        const sootSprite = document.querySelector('.soot-sprite');
-        
-        setInterval(() => {
-            const xPos = Math.random() * window.innerWidth;
-            const yPos = Math.random() * 100;
-            
-            sootSprite.style.transition = 'transform 8s ease-in-out';
-            sootSprite.style.transform = `translate(${xPos}px, ${yPos}px)`;
-        }, 8000);
+    // Toggle dark mode
+    darkModeToggle.addEventListener('click', () => {
+        darkMode = !darkMode;
+        if (darkMode) {
+            document.body.classList.add('dark-mode');
+            localStorage.setItem('darkMode', 'enabled');
+            darkModeToggle.textContent = '☀️';
+        } else {
+            document.body.classList.remove('dark-mode');
+            localStorage.setItem('darkMode', 'disabled');
+            darkModeToggle.textContent = '🌙';
+        }
+    });
 
-        // Afegir petites fulles flotant ocasionalment
+    // Add Ghibli-inspired animations
+    function addGhibliEffects() {
+        // Create occasional floating leaves
         setInterval(() => {
-            if (Math.random() > 0.7) {
+            if (Math.random() > 0.8) {
                 const leaf = document.createElement('div');
                 leaf.classList.add('leaf');
-                leaf.style.position = 'absolute';
                 leaf.style.left = `${Math.random() * 100}%`;
-                leaf.style.top = '-20px';
-                leaf.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
-                leaf.style.opacity = '0.5';
-                leaf.style.scale = `${0.5 + Math.random() * 0.5}`;
+                document.body.appendChild(leaf);
                 
-                document.querySelector('.container').appendChild(leaf);
-                
-                const leafAnim = leaf.animate(
-                    [
-                        { transform: 'translateY(0) rotate(' + (Math.random() * 360) + 'deg)' },
-                        { transform: 'translateY(' + window.innerHeight + 'px) rotate(' + (Math.random() * 720) + 'deg)' }
-                    ],
-                    {
-                        duration: 10000 + Math.random() * 5000,
-                        easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
-                    }
-                );
-                
-                leafAnim.onfinish = () => leaf.remove();
+                // Remove leaf after animation completes
+                setTimeout(() => leaf.remove(), 20000);
             }
         }, 3000);
     }
 
-    // Listeners d'events
+    // Event listeners
     loadTextBtn.addEventListener('click', updateDisplay);
     playPauseBtn.addEventListener('click', togglePlayPause);
     stopBtn.addEventListener('click', stopScrolling);
@@ -177,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     fontSizeControl.addEventListener('input', updateFontSize);
 
-    // Control per teclat
+    // Keyboard controls
     document.addEventListener('keydown', (e) => {
         if (e.code === 'Space') {
             e.preventDefault();
@@ -207,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Inicialització
+    // Initialize
     updateSpeedText();
     updateFontSize();
     addGhibliEffects();
