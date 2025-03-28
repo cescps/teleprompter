@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const teleprompterContent = document.getElementById('teleprompterContent');
     const playButton = document.getElementById('playButton');
     const pauseButton = document.getElementById('pauseButton');
-    const recordButton = document.getElementById('recordButton');
     const resetButton = document.getElementById('resetButton');
     const speedControl = document.getElementById('speedControl');
     const speedValue = document.getElementById('speedValue');
@@ -21,7 +20,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Teleprompter state
     let isPlaying = false;
-    let isRecording = false;
     let scrollInterval;
     let timerInterval;
     let elapsedSeconds = 0;
@@ -39,8 +37,8 @@ document.addEventListener('DOMContentLoaded', function() {
     loadScriptBtn.addEventListener('click', loadScript);
     playButton.addEventListener('click', startTeleprompter);
     pauseButton.addEventListener('click', pauseTeleprompter);
-    recordButton.addEventListener('click', toggleRecording);
     resetButton.addEventListener('click', resetTeleprompter);
+    
     speedControl.addEventListener('input', function() {
         scrollSpeed = parseInt(this.value);
         updateSpeedDisplay();
@@ -48,10 +46,12 @@ document.addEventListener('DOMContentLoaded', function() {
             restartScroll();
         }
     });
+    
     fontSizeControl.addEventListener('input', function() {
         fontSize = parseInt(this.value);
         updateFontSize();
     });
+    
     marginControl.addEventListener('input', function() {
         marginSize = parseInt(this.value);
         updateMargins();
@@ -85,6 +85,8 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (!isPlaying) {
             isPlaying = true;
+            playButton.disabled = true;
+            pauseButton.disabled = false;
             
             // Start scrolling
             restartScroll();
@@ -95,14 +97,23 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function pauseTeleprompter() {
-        isPlaying = false;
-        clearInterval(scrollInterval);
-        clearInterval(timerInterval);
+        if (isPlaying) {
+            isPlaying = false;
+            playButton.disabled = false;
+            pauseButton.disabled = true;
+            
+            clearInterval(scrollInterval);
+            clearInterval(timerInterval);
+        }
     }
 
     function resetTeleprompter() {
         // Stop everything
         pauseTeleprompter();
+        
+        // Reset button states
+        playButton.disabled = false;
+        pauseButton.disabled = false;
         
         // Reset display position
         teleprompterDisplay.scrollTop = 0;
@@ -112,29 +123,33 @@ document.addEventListener('DOMContentLoaded', function() {
         updateTimerDisplay();
     }
 
-    function toggleRecording() {
-        isRecording = !isRecording;
-        if (isRecording) {
-            recordButton.textContent = 'Stop Recording';
-            recordButton.style.backgroundColor = '#c0392b';
-            alert('Recording started! (Note: This is a UI demonstration - no actual recording happens in this version)');
-        } else {
-            recordButton.textContent = 'Record';
-            recordButton.style.backgroundColor = '#e74c3c';
-            alert('Recording stopped!');
-        }
-    }
-
     function restartScroll() {
         clearInterval(scrollInterval);
-        scrollInterval = setInterval(function() {
-            teleprompterDisplay.scrollTop += scrollSpeed;
+        
+        // Using requestAnimationFrame for smoother scrolling
+        let lastTime = null;
+        
+        function step(timestamp) {
+            if (!isPlaying) return;
             
-            // Auto-pause at the end
-            if (teleprompterDisplay.scrollTop >= teleprompterDisplay.scrollHeight - teleprompterDisplay.clientHeight) {
-                pauseTeleprompter();
+            if (!lastTime) lastTime = timestamp;
+            const elapsed = timestamp - lastTime;
+            
+            if (elapsed > (50 - scrollSpeed * 2)) {
+                teleprompterDisplay.scrollTop += scrollSpeed;
+                lastTime = timestamp;
+                
+                // Auto-pause at the end
+                if (teleprompterDisplay.scrollTop >= teleprompterDisplay.scrollHeight - teleprompterDisplay.clientHeight) {
+                    pauseTeleprompter();
+                    return;
+                }
             }
-        }, 50);
+            
+            requestAnimationFrame(step);
+        }
+        
+        requestAnimationFrame(step);
     }
 
     function updateTimer() {
