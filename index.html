@@ -7,26 +7,30 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <div class="input-section">
-            <h2>Script Input</h2>
-            <textarea id="scriptInput" placeholder="Enter your script here...">This is a sample text for the teleprompter. You can replace this with your own script and adjust the speed, font size, and margins as needed.</textarea>
-            <button id="loadScript">Load to Teleprompter</button>
+    <div id="app" class="edit-mode">
+        <div class="input-container">
+            <div class="input-section">
+                <h2>Script Input</h2>
+                <textarea id="scriptInput" placeholder="Enter your script here...">This is a sample text for the teleprompter. You can replace this with your own script and adjust the speed, font size, and margins as needed.</textarea>
+                <div class="input-controls">
+                    <button id="loadScript">Load to Teleprompter</button>
+                    <button id="togglePresentationMode">Enter Presentation Mode</button>
+                </div>
+            </div>
         </div>
 
-        <div class="teleprompter-section">
-            <div class="timer-display">
-                <span id="elapsedTime">00:00</span> / <span id="totalTime">00:00</span>
-            </div>
-            
-            <div id="teleprompterDisplay">
-                <div id="teleprompterContent">Load your script to begin...</div>
+        <div class="teleprompter-container">
+            <div class="teleprompter-section">
+                <div class="timer-display">
+                    <span id="elapsedTime">00:00</span> / <span id="totalTime">00:00</span>
+                </div>
+                
+                <div id="teleprompterDisplay">
+                    <div id="teleprompterContent">Load your script to begin...</div>
+                </div>
             </div>
         </div>
-        <br><br><br><br><br><br><br><br><br><br>
     </div>
-
-   
     
     <div class="floating-controls">
         <div class="controls">
@@ -34,6 +38,7 @@
                 <button id="playButton">Play</button>
                 <button id="pauseButton">Pause</button>
                 <button id="resetButton">Reset</button>
+                <button id="exitPresentationMode" class="hidden">Exit</button>
             </div>
             
             <div class="settings-controls">

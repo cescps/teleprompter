@@ -15,6 +15,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const marginValue = document.getElementById('marginValue');
     const elapsedTimeDisplay = document.getElementById('elapsedTime');
     const totalTimeDisplay = document.getElementById('totalTime');
+    const togglePresentationModeBtn = document.getElementById('togglePresentationMode');
+    const exitPresentationModeBtn = document.getElementById('exitPresentationMode');
+    const appContainer = document.getElementById('app');
 
     // State variables
     let scrollSpeed = 3;
@@ -32,8 +35,41 @@ document.addEventListener('DOMContentLoaded', function() {
     updateSpeedDisplay();
     updateMargins();
 
+    // Presentation mode toggle
+    togglePresentationModeBtn.addEventListener('click', function() {
+        enterPresentationMode();
+    });
+
+    exitPresentationModeBtn.addEventListener('click', function() {
+        exitPresentationMode();
+    });
+
+    function enterPresentationMode() {
+        appContainer.classList.remove('edit-mode');
+        appContainer.classList.add('presentation-mode');
+        exitPresentationModeBtn.classList.remove('hidden');
+        
+        // If there's text, load it to the teleprompter if not already loaded
+        if (scriptInput.value.trim() && teleprompterContent.textContent === 'Load your script to begin...') {
+            loadScript();
+        }
+    }
+
+    function exitPresentationMode() {
+        appContainer.classList.remove('presentation-mode');
+        appContainer.classList.add('edit-mode');
+        exitPresentationModeBtn.classList.add('hidden');
+        
+        // Pause if playing
+        if (isPlaying) {
+            togglePlayPause();
+        }
+    }
+
     // Load script
-    loadScriptBtn.addEventListener('click', function() {
+    loadScriptBtn.addEventListener('click', loadScript);
+
+    function loadScript() {
         const text = scriptInput.value;
         if(!text.trim()) {
             alert('Please enter some text first!');
@@ -47,7 +83,7 @@ document.addEventListener('DOMContentLoaded', function() {
         totalSeconds = Math.round(wordCount / 2);
         elapsedSeconds = 0;
         updateTimerDisplay();
-    });
+    }
 
     // Play button
     playButton.addEventListener('click', function() {
@@ -67,7 +103,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Keyboard shortcuts
     document.addEventListener('keydown', function(event) {
         // Prevent default actions for these keys to avoid scrolling the page
-        if(['ArrowUp', 'ArrowDown', ' ', 'r', 'R'].includes(event.key)) {
+        if(['ArrowUp', 'ArrowDown', ' ', 'r', 'R', 'Escape'].includes(event.key)) {
             event.preventDefault();
         }
         
@@ -98,6 +134,12 @@ document.addEventListener('DOMContentLoaded', function() {
             case 'R':
                 // Reset
                 resetTeleprompter();
+                break;
+            case 'Escape':
+                // Exit presentation mode
+                if (appContainer.classList.contains('presentation-mode')) {
+                    exitPresentationMode();
+                }
                 break;
         }
     });

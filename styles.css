@@ -14,19 +14,45 @@ body {
     overflow: hidden;
 }
 
-.container {
+/* App Container with Modes */
+#app {
     width: 100%;
-    max-width: 100%;
-    margin: 0 auto;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+}
+
+#app.edit-mode .input-container {
+    display: block;
+}
+
+#app.edit-mode .teleprompter-container {
+    height: calc(100vh - 230px);
+}
+
+#app.presentation-mode .input-container {
+    display: none;
+}
+
+#app.presentation-mode .teleprompter-container {
+    height: 100vh;
+}
+
+.input-container {
     padding: 20px;
-    height: 100%;
+}
+
+.teleprompter-container {
+    flex-grow: 1;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
 }
 
 /* Input Section */
 .input-section {
-    margin-bottom: 30px;
+    margin-bottom: 20px;
 }
 
 .input-section h2 {
@@ -36,7 +62,7 @@ body {
 
 #scriptInput {
     width: 100%;
-    height: 150px;
+    height: 120px;
     background-color: #222;
     color: #fff;
     border: 1px solid #444;
@@ -45,18 +71,31 @@ body {
     resize: vertical;
 }
 
-#loadScript {
+.input-controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+#loadScript, #togglePresentationMode {
     background-color: #4CAF50;
     color: white;
     border: none;
     padding: 10px 15px;
-    margin-top: 10px;
     cursor: pointer;
     font-size: 16px;
 }
 
+#togglePresentationMode {
+    background-color: #3498db;
+}
+
 #loadScript:hover {
     background-color: #45a049;
+}
+
+#togglePresentationMode:hover {
+    background-color: #2980b9;
 }
 
 /* Teleprompter Section */
@@ -69,6 +108,7 @@ body {
     position: relative;
     display: flex;
     flex-direction: column;
+    height: 100%;
 }
 
 .timer-display {
@@ -82,7 +122,6 @@ body {
     flex-grow: 1;
     background-color: #000;
     border: 1px solid #444;
-    height: 300px;
     overflow: auto;
     position: relative;
     font-size: 50px;
@@ -122,36 +161,42 @@ body {
     bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
-    background-color: rgba(34, 34, 34, 0.9);
+    background-color: rgba(34, 34, 34, 0.8);
     border-radius: 15px;
-    padding: 15px;
+    padding: 10px 15px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
     z-index: 100;
     width: auto;
     max-width: 90%;
     backdrop-filter: blur(5px);
     border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.presentation-mode .floating-controls {
+    bottom: 10px;
+    padding: 8px 12px;
 }
 
 /* Controls */
 .controls {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 10px;
 }
 
 .playback-controls, .settings-controls {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
 }
 
 .controls button {
-    padding: 10px 15px;
+    padding: 8px 12px;
     border: none;
     cursor: pointer;
-    font-size: 16px;
+    font-size: 14px;
     border-radius: 4px;
     transition: all 0.2s ease;
 }
@@ -171,7 +216,7 @@ body {
     color: white;
 }
 
-#recordButton {
+#exitPresentationMode {
     background-color: #e74c3c;
     color: white;
 }
@@ -184,23 +229,27 @@ body {
 .control-group {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
+    gap: 8px;
+    margin-bottom: 6px;
 }
 
 input[type="range"] {
-    width: 120px;
+    width: 100px;
+}
+
+.hidden {
+    display: none !important;
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
-    .teleprompter-display {
+    #teleprompterDisplay {
         font-size: 35px;
     }
     
     .floating-controls {
         width: 90%;
-        padding: 10px;
+        padding: 8px;
     }
 
     .control-group {
