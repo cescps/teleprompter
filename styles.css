@@ -1,12 +1,32 @@
-/* Variables de colors inspirades en Ghibli */
+/* Variables de colors */
 :root {
-    --bg-color: #f5f5f0;
-    --text-color: #433a3f;
-    --accent-color: #5c9ead;
-    --ghibli-green: #6b8e23;
-    --ghibli-blue: #93c5da;
-    --ghibli-cream: #fbf3cd;
+    /* Light mode (default) */
+    --bg-color: #f5f5f5;
+    --text-color: #333333;
+    --accent-color: #4a86e8;
+    --container-bg: #ffffff;
+    --control-bg: #ffffff;
+    --input-bg: #ffffff;
+    --input-border: #cccccc;
+    --btn-bg: #4a86e8;
+    --btn-color: #ffffff;
+    --line-color: #4a86e8;
     --shadow-color: rgba(0, 0, 0, 0.1);
+}
+
+/* Dark mode */
+body.dark-mode {
+    --bg-color: #1a1a1a;
+    --text-color: #e5e5e5;
+    --accent-color: #64b5f6;
+    --container-bg: #2a2a2a;
+    --control-bg: #333333;
+    --input-bg: #333333;
+    --input-border: #555555;
+    --btn-bg: #64b5f6;
+    --btn-color: #1a1a1a;
+    --line-color: #64b5f6;
+    --shadow-color: rgba(0, 0, 0, 0.3);
 }
 
 * {
@@ -20,9 +40,7 @@ body {
     background-color: var(--bg-color);
     color: var(--text-color);
     line-height: 1.6;
-    background-image: 
-        url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><path d="M0 0h100v100H0z" fill="none"/><path d="M30 30c0 0 10 10 20 0s20 0 20 10" stroke="%236b8e23" stroke-width="0.5" fill="none" opacity="0.2"/></svg>');
-    background-size: 100px 100px;
+    transition: background-color 0.3s, color 0.3s;
 }
 
 .container {
@@ -36,7 +54,7 @@ header {
     position: relative;
     margin-bottom: 2rem;
     padding-bottom: 1rem;
-    border-bottom: 2px solid var(--ghibli-blue);
+    border-bottom: 2px solid var(--accent-color);
 }
 
 h1 {
@@ -45,53 +63,15 @@ h1 {
     color: var(--text-color);
 }
 
-.ghibli-decorations {
-    position: absolute;
-    width: 100%;
-    top: 0;
-    display: flex;
-    justify-content: space-between;
-    pointer-events: none;
-}
-
-.soot-sprite {
-    width: 20px;
-    height: 20px;
-    background-color: #333;
-    border-radius: 50%;
-    position: relative;
-}
-
-.soot-sprite::before, .soot-sprite::after {
-    content: "";
-    width: 8px;
-    height: 8px;
-    background-color: white;
-    border-radius: 50%;
-    position: absolute;
-    top: 4px;
-}
-
-.soot-sprite::before { left: 3px; }
-.soot-sprite::after { right: 3px; }
-
-.leaf {
-    width: 30px;
-    height: 20px;
-    background-color: var(--ghibli-green);
-    border-radius: 50% 0 50% 0;
-    transform: rotate(45deg);
-    opacity: 0.6;
-}
-
 .prompter-container {
     position: relative;
     height: 300px;
     overflow: hidden;
-    background-color: var(--ghibli-cream);
+    background-color: var(--container-bg);
     border-radius: 8px;
     box-shadow: 0 4px 8px var(--shadow-color);
     margin-bottom: 1.5rem;
+    transition: background-color 0.3s;
 }
 
 .text-display {
@@ -108,6 +88,7 @@ h1 {
     transition: transform 0.05s linear;
     will-change: transform;
     line-height: 1.8;
+    color: var(--text-color);
 }
 
 .text-indicator {
@@ -122,18 +103,19 @@ h1 {
 .center-line {
     width: 100%;
     height: 2px;
-    background-color: var(--accent-color);
+    background-color: var(--line-color);
     opacity: 0.7;
     position: absolute;
     top: 50%;
 }
 
 .controls {
-    background-color: white;
+    background-color: var(--control-bg);
     padding: 1.5rem;
     border-radius: 8px;
     box-shadow: 0 4px 8px var(--shadow-color);
     margin-bottom: 1.5rem;
+    transition: background-color 0.3s;
 }
 
 .control-group {
@@ -147,8 +129,8 @@ h1 {
 }
 
 .btn {
-    background-color: var(--ghibli-blue);
-    color: white;
+    background-color: var(--btn-bg);
+    color: var(--btn-color);
     border: none;
     padding: 0.5rem 1rem;
     border-radius: 4px;
@@ -159,7 +141,7 @@ h1 {
 }
 
 .btn:hover {
-    background-color: var(--accent-color);
+    opacity: 0.9;
 }
 
 .btn .icon {
@@ -169,6 +151,7 @@ h1 {
 label {
     margin-right: 0.5rem;
     min-width: 100px;
+    color: var(--text-color);
 }
 
 .slider {
@@ -176,7 +159,7 @@ label {
     margin-right: 1rem;
     -webkit-appearance: none;
     height: 5px;
-    background: var(--ghibli-cream);
+    background: var(--input-border);
     border-radius: 5px;
     outline: none;
 }
@@ -198,13 +181,15 @@ textarea {
     width: 100%;
     height: 150px;
     padding: 0.8rem;
-    border: 1px solid var(--ghibli-blue);
+    border: 1px solid var(--input-border);
     border-radius: 8px;
     resize: vertical;
     margin-bottom: 1rem;
     font-family: inherit;
     line-height: 1.6;
-    background-color: white;
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
 }
 
 #load-text {

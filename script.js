@@ -10,12 +10,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const speedValue = document.getElementById('speed-value');
     const fontSizeControl = document.getElementById('font-size');
     const fontSizeValue = document.getElementById('font-size-value');
+    const darkModeToggle = document.getElementById('dark-mode-toggle');
 
     // Variables d'estat
     let isPlaying = false;
     let scrollInterval;
     let scrollSpeed = 35; // píxels per segon
     let currentPosition = 0;
+    let darkMode = localStorage.getItem('darkMode') === 'enabled';
+
+    // Dark mode initialization
+    if (darkMode) {
+        document.body.classList.add('dark-mode');
+        darkModeToggle.innerHTML = '<span class="icon">☀️</span>';
+    }
+
+    // Dark mode toggle
+    darkModeToggle.addEventListener('click', () => {
+        darkMode = !darkMode;
+        if (darkMode) {
+            document.body.classList.add('dark-mode');
+            localStorage.setItem('darkMode', 'enabled');
+            darkModeToggle.innerHTML = '<span class="icon">☀️</span>';
+        } else {
+            document.body.classList.remove('dark-mode');
+            localStorage.setItem('darkMode', 'disabled');
+            darkModeToggle.innerHTML = '<span class="icon">🌓</span>';
+        }
+    });
 
     // Funcionalitat principal
     function updateDisplay() {
@@ -179,6 +201,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (e.code === 'Escape') {
             e.preventDefault();
             stopScrolling();
+        } else if (e.code === 'KeyD' && e.ctrlKey) {
+            e.preventDefault();
+            darkModeToggle.click();
         }
     });
 
