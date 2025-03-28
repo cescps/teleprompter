@@ -19,28 +19,40 @@
                 <span id="elapsedTime">00:00</span> / <span id="totalTime">00:00</span>
             </div>
             
-            <div class="teleprompter-display" id="teleprompterDisplay"></div>
+            <div class="teleprompter-display" id="teleprompterDisplay">
+                <div class="margin-guide-left" id="leftMarginGuide"></div>
+                <div class="margin-guide-right" id="rightMarginGuide"></div>
+                <div class="teleprompter-content" id="teleprompterContent"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="floating-controls">
+        <div class="controls">
+            <div class="playback-controls">
+                <button id="playButton">Play</button>
+                <button id="pauseButton">Pause</button>
+                <button id="recordButton">Record</button>
+                <button id="resetButton">Reset</button>
+            </div>
             
-            <div class="controls">
-                <div class="playback-controls">
-                    <button id="playButton">Play</button>
-                    <button id="pauseButton">Pause</button>
-                    <button id="recordButton">Record</button>
-                    <button id="resetButton">Reset</button>
+            <div class="settings-controls">
+                <div class="control-group">
+                    <label for="speedControl">Speed:</label>
+                    <input type="range" id="speedControl" min="1" max="10" value="3">
+                    <span id="speedValue">3</span>
                 </div>
                 
-                <div class="settings-controls">
-                    <div class="control-group">
-                        <label for="speedControl">Speed:</label>
-                        <input type="range" id="speedControl" min="1" max="10" value="3">
-                        <span id="speedValue">3</span>
-                    </div>
-                    
-                    <div class="control-group">
-                        <label for="fontSizeControl">Font Size:</label>
-                        <input type="range" id="fontSizeControl" min="20" max="80" value="40">
-                        <span id="fontSizeValue">40px</span>
-                    </div>
+                <div class="control-group">
+                    <label for="fontSizeControl">Font Size:</label>
+                    <input type="range" id="fontSizeControl" min="20" max="80" value="50">
+                    <span id="fontSizeValue">50px</span>
+                </div>
+                
+                <div class="control-group">
+                    <label for="marginControl">Margins:</label>
+                    <input type="range" id="marginControl" min="0" max="30" value="0">
+                    <span id="marginValue">0%</span>
                 </div>
             </div>
         </div>

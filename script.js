@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const scriptInput = document.getElementById('scriptInput');
     const loadScriptBtn = document.getElementById('loadScript');
     const teleprompterDisplay = document.getElementById('teleprompterDisplay');
+    const teleprompterContent = document.getElementById('teleprompterContent');
     const playButton = document.getElementById('playButton');
     const pauseButton = document.getElementById('pauseButton');
     const recordButton = document.getElementById('recordButton');
@@ -11,6 +12,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const speedValue = document.getElementById('speedValue');
     const fontSizeControl = document.getElementById('fontSizeControl');
     const fontSizeValue = document.getElementById('fontSizeValue');
+    const marginControl = document.getElementById('marginControl');
+    const marginValue = document.getElementById('marginValue');
+    const leftMarginGuide = document.getElementById('leftMarginGuide');
+    const rightMarginGuide = document.getElementById('rightMarginGuide');
     const elapsedTimeDisplay = document.getElementById('elapsedTime');
     const totalTimeDisplay = document.getElementById('totalTime');
 
@@ -22,11 +27,13 @@ document.addEventListener('DOMContentLoaded', function() {
     let elapsedSeconds = 0;
     let totalSeconds = 0;
     let scrollSpeed = 3;
-    let fontSize = 40;
+    let fontSize = 50;
+    let marginSize = 0;
 
     // Initialize
     updateFontSize();
     updateSpeedDisplay();
+    updateMargins();
 
     // Event Listeners
     loadScriptBtn.addEventListener('click', loadScript);
@@ -45,6 +52,10 @@ document.addEventListener('DOMContentLoaded', function() {
         fontSize = parseInt(this.value);
         updateFontSize();
     });
+    marginControl.addEventListener('input', function() {
+        marginSize = parseInt(this.value);
+        updateMargins();
+    });
 
     // Functions
     function loadScript() {
@@ -58,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function() {
         resetTeleprompter();
         
         // Load text into teleprompter
-        teleprompterDisplay.textContent = text;
+        teleprompterContent.textContent = text;
         
         // Estimate total time (rough calculation based on average reading speed)
         const wordCount = text.split(/\s+/).length;
@@ -67,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function startTeleprompter() {
-        if (teleprompterDisplay.textContent.trim() === '') {
+        if (teleprompterContent.textContent.trim() === '') {
             alert('Please load a script first!');
             return;
         }
@@ -150,7 +161,18 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updateFontSize() {
-        teleprompterDisplay.style.fontSize = `${fontSize}px`;
+        teleprompterContent.style.fontSize = `${fontSize}px`;
         fontSizeValue.textContent = `${fontSize}px`;
+    }
+
+    function updateMargins() {
+        const marginPercentage = `${marginSize}%`;
+        teleprompterContent.style.paddingLeft = marginPercentage;
+        teleprompterContent.style.paddingRight = marginPercentage;
+        marginValue.textContent = marginPercentage;
+        
+        // Update margin guides
+        leftMarginGuide.style.left = marginPercentage;
+        rightMarginGuide.style.right = marginPercentage;
     }
 });

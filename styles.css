@@ -9,13 +9,19 @@ body {
     background-color: #000;
     color: #fff;
     line-height: 1.6;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
 }
 
 .container {
     width: 100%;
-    max-width: 1200px;
+    max-width: 100%;
     margin: 0 auto;
     padding: 20px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Input Section */
@@ -59,6 +65,10 @@ body {
     border: 2px solid #333;
     border-radius: 5px;
     padding: 20px;
+    flex-grow: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
 }
 
 .timer-display {
@@ -69,24 +79,65 @@ body {
 }
 
 .teleprompter-display {
-    height: 300px;
+    flex-grow: 1;
     background-color: #000;
     border: 1px solid #444;
-    padding: 20px;
     overflow: hidden;
     position: relative;
-    font-size: 40px;
+    font-size: 50px;
     line-height: 1.5;
     text-align: center;
-    margin-bottom: 20px;
     color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.teleprompter-content {
+    padding: 0;
+    transition: padding 0.3s ease;
+}
+
+/* Margin visualization */
+.margin-guide-left, .margin-guide-right {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+    pointer-events: none;
+}
+
+.margin-guide-left {
+    left: 0;
+}
+
+.margin-guide-right {
+    right: 0;
+}
+
+/* Floating Controls */
+.floating-controls {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(34, 34, 34, 0.9);
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    width: auto;
+    max-width: 90%;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 /* Controls */
 .controls {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 15px;
 }
 
 .playback-controls, .settings-controls {
@@ -102,6 +153,12 @@ body {
     cursor: pointer;
     font-size: 16px;
     border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.controls button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
 #playButton {
@@ -132,17 +189,21 @@ body {
 }
 
 input[type="range"] {
-    width: 150px;
+    width: 120px;
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
     .teleprompter-display {
-        height: 200px;
-        font-size: 30px;
+        font-size: 35px;
     }
     
-    .controls {
-        flex-direction: column;
+    .floating-controls {
+        width: 90%;
+        padding: 10px;
+    }
+
+    .control-group {
+        flex-wrap: wrap;
     }
 }
