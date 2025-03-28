@@ -27,7 +27,8 @@ document.addEventListener('DOMContentLoaded', function() {
     let timer = null;
     let elapsedSeconds = 0;
     let totalSeconds = 0;
-    let scrollPixelsPerSecond = scrollSpeed * 20; // Add this line to track current pixel scroll rate
+    let scrollPixelsPerSecond = scrollSpeed * 20;
+    let wordCount = 0; // Add variable to store word count for recalculations
 
     // Initialize
     pauseButton.disabled = true;
@@ -78,9 +79,11 @@ document.addEventListener('DOMContentLoaded', function() {
         teleprompterContent.textContent = text;
         teleprompterDisplay.scrollTop = 0;
         
-        // Calculate approximate reading time
-        const wordCount = text.split(/\s+/).length;
-        totalSeconds = Math.round(wordCount / 2);
+        // Store word count for future calculations
+        wordCount = text.split(/\s+/).length;
+        
+        // Calculate time based on current speed
+        updateTotalTime();
         elapsedSeconds = 0;
         updateTimerDisplay();
     }
@@ -115,6 +118,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     speedControl.value = scrollSpeed;
                     updateSpeedDisplay();
                     updateScrollPixelsPerSecond();
+                    
+                    // Recalculate total time when speed changes
+                    updateTotalTime();
+                    
+                    // Update elapsed time based on scroll position
+                    if (wordCount > 0) {
+                        updateElapsedTimeFromScroll();
+                    }
                 }
                 break;
             case 'ArrowDown':
@@ -124,6 +135,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     speedControl.value = scrollSpeed;
                     updateSpeedDisplay();
                     updateScrollPixelsPerSecond();
+                    
+                    // Recalculate total time when speed changes
+                    updateTotalTime();
+                    
+                    // Update elapsed time based on scroll position
+                    if (wordCount > 0) {
+                        updateElapsedTimeFromScroll();
+                    }
                 }
                 break;
             case ' ':
@@ -144,11 +163,19 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Speed control - updated to work in real-time
+    // Speed control - updated to recalculate timer
     speedControl.addEventListener('input', function() {
         scrollSpeed = parseInt(this.value);
         updateSpeedDisplay();
         updateScrollPixelsPerSecond();
+        
+        // Recalculate total time when speed changes
+        updateTotalTime();
+        
+        // Update elapsed time based on scroll position
+        if (wordCount > 0) {
+            updateElapsedTimeFromScroll();
+        }
     });
 
     // Font size control
@@ -182,14 +209,9 @@ document.addEventListener('DOMContentLoaded', function() {
             playButton.disabled = true;
             pauseButton.disabled = false;
             
-            // Start timer
-            let timerCounter = 0;
+            // Start timer that updates based on scroll position
             timer = setInterval(function() {
-                timerCounter++;
-                if (timerCounter % 10 === 0) { // Update timer display once per second
-                    elapsedSeconds++;
-                    updateTimerDisplay();
-                }
+                updateElapsedTimeFromScroll();
             }, 100);
             
             // Use requestAnimationFrame for smoother scrolling
@@ -243,6 +265,32 @@ document.addEventListener('DOMContentLoaded', function() {
     
     function updateScrollPixelsPerSecond() {
         scrollPixelsPerSecond = scrollSpeed * 20;
+    }
+
+    // Calculate total time based on current speed
+    function updateTotalTime() {
+        // Base calculation on words per minute reading speed
+        // Average reading speed is around 200-250 wpm
+        // Speed 1 = 100 wpm (slow), Speed 10 = 400 wpm (fast)
+        const wordsPerMinute = 100 + (scrollSpeed - 1) * 33.33;
+        totalSeconds = Math.round((wordCount / wordsPerMinute) * 60);
+        updateTimerDisplay();
+    }
+    
+    // Update elapsed time based on scroll position
+    function updateElapsedTimeFromScroll() {
+        if (teleprompterDisplay.scrollHeight <= teleprompterDisplay.clientHeight) {
+            // Content fits without scrolling
+            elapsedSeconds = isPlaying ? totalSeconds : 0;
+        } else {
+            // Calculate percentage scrolled
+            const scrollableDistance = teleprompterDisplay.scrollHeight - teleprompterDisplay.clientHeight;
+            const scrollPercentage = teleprompterDisplay.scrollTop / scrollableDistance;
+            
+            // Set elapsed time based on percentage through content
+            elapsedSeconds = Math.round(totalSeconds * scrollPercentage);
+        }
+        updateTimerDisplay();
     }
 
     function updateFontSize() {
