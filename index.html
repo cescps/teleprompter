@@ -1,56 +1,49 @@
 <!DOCTYPE html>
-<html lang="ca">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ghibli Teleprompter</title>
+    <title>Teleprompter</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>Ghibli Teleprompter</h1>
-        </header>
-
-        <div class="controls">
-            <div class="control-buttons">
-                <button id="play-pause" class="btn">▶</button>
-                <button id="stop" class="btn">■</button>
-                <span id="time-left">Temps restant: 00:00</span>
-            </div>
-            <div class="slider-control">
-                <label for="font-size">Mida</label>
-                <input type="range" id="font-size" min="16" max="72" value="32">
-            </div>
-            <div class="slider-control">
-                <label for="speed-control">Velocitat</label>
-                <input type="range" id="speed-control" min="1" max="10" value="5">
-            </div>
-            <button id="fullscreen-toggle" class="btn">Pantalla completa</button>
+        <div class="input-section">
+            <h2>Script Input</h2>
+            <textarea id="scriptInput" placeholder="Enter your script here..."></textarea>
+            <button id="loadScript">Load to Teleprompter</button>
         </div>
 
-        <div class="prompter-window">
-            <div class="teleprompter">
-                <div id="prompter-text">El text apareixerà aquí...</div>
+        <div class="teleprompter-section">
+            <div class="timer-display">
+                <span id="elapsedTime">00:00</span> / <span id="totalTime">00:00</span>
             </div>
-            <div class="center-line"></div>
+            
+            <div class="teleprompter-display" id="teleprompterDisplay"></div>
+            
+            <div class="controls">
+                <div class="playback-controls">
+                    <button id="playButton">Play</button>
+                    <button id="pauseButton">Pause</button>
+                    <button id="recordButton">Record</button>
+                    <button id="resetButton">Reset</button>
+                </div>
+                
+                <div class="settings-controls">
+                    <div class="control-group">
+                        <label for="speedControl">Speed:</label>
+                        <input type="range" id="speedControl" min="1" max="10" value="3">
+                        <span id="speedValue">3</span>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="fontSizeControl">Font Size:</label>
+                        <input type="range" id="fontSizeControl" min="20" max="80" value="40">
+                        <span id="fontSizeValue">40px</span>
+                    </div>
+                </div>
+            </div>
         </div>
-
-        <div class="text-input">
-            <textarea id="input-text" placeholder="Introdueix el teu text aquí..."></textarea>
-            <button id="load-text" class="btn">Carregar</button>
-        </div>
-
-        <div class="keyboard-shortcuts">
-            <p>Dreceres: [Espai] Play/Pausa | [↑/↓] Velocitat | [Esc] Aturar | [Ctrl+D] Mode fosc</p>
-        </div>
-
-        <footer>
-            <p>Ghibli Teleprompter ✨ 2023</p>
-        </footer>
     </div>
     
     <script src="script.js"></script>
