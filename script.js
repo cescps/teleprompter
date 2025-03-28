@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Keyboard shortcuts
     document.addEventListener('keydown', function(event) {
         // Prevent default actions for these keys to avoid scrolling the page
-        if(['ArrowUp', 'ArrowDown', ' ', 'r', 'R', 'Escape'].includes(event.key)) {
+        if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'r', 'R', 'Escape'].includes(event.key)) {
             event.preventDefault();
         }
         
@@ -154,6 +154,22 @@ document.addEventListener('DOMContentLoaded', function() {
                         updateElapsedTimeFromScroll();
                     }
                 } 
+                break;
+            case 'ArrowLeft':
+                // Decrease font size
+                if(fontSize > 20) {
+                    fontSize -= 5;
+                    fontSizeControl.value = fontSize;
+                    updateFontSize();
+                }
+                break;
+            case 'ArrowRight':
+                // Increase font size
+                if(fontSize < 150) {
+                    fontSize += 5;
+                    fontSizeControl.value = fontSize;
+                    updateFontSize();
+                }
                 break;
             case ' ':
                 // Toggle play/pause
