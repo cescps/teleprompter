@@ -11,12 +11,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const fontSizeControl = document.getElementById('font-size');
     const fontSizeValue = document.getElementById('font-size-value');
     const darkModeToggle = document.getElementById('dark-mode-toggle');
+    const timeLeftDisplay = document.getElementById('time-left');
+    const fullscreenToggle = document.getElementById('fullscreen-toggle');
 
     // State variables
     let isPlaying = false;
     let scrollInterval;
     let currentPosition = 0;
     let darkMode = localStorage.getItem('darkMode') === 'enabled';
+    let totalDuration = 0;
 
     // Initialize dark mode
     if (darkMode) {
@@ -37,6 +40,23 @@ document.addEventListener('DOMContentLoaded', () => {
         // Center text vertically on start
         const displayHeight = document.querySelector('.prompter-window').offsetHeight;
         textDisplay.style.top = `${displayHeight / 2}px`;
+
+        totalDuration = calculateDuration();
+        updateTimeLeft();
+    }
+
+    // Calculate duration based on speed
+    function calculateDuration() {
+        const speed = Number(speedControl.value);
+        return Math.ceil(textDisplay.offsetHeight / speed);
+    }
+
+    // Update time left
+    function updateTimeLeft() {
+        const remaining = Math.max(0, totalDuration - Math.abs(currentPosition / Number(speedControl.value)));
+        const minutes = String(Math.floor(remaining / 60)).padStart(2, '0');
+        const seconds = String(remaining % 60).padStart(2, '0');
+        timeLeftDisplay.textContent = `Temps restant: ${minutes}:${seconds}`;
     }
 
     // Play/pause functionality
@@ -57,6 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
         scrollInterval = setInterval(() => {
             currentPosition -= getSpeedValue() / 10;
             textDisplay.style.transform = `translateY(${currentPosition}px)`;
+            updateTimeLeft();
 
             // Stop scrolling when the text ends
             const textBottom = textDisplay.offsetHeight + currentPosition;
@@ -82,6 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentPosition = 0;
         playPauseBtn.textContent = '▶';
         isPlaying = false;
+        updateTimeLeft();
     }
 
     // Get speed value
@@ -140,6 +162,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 3000);
     }
 
+    // Toggle fullscreen
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        } else {
+            document.exitFullscreen();
+        }
+    }
+
     // Event listeners
     loadTextBtn.addEventListener('click', updateDisplay);
     playPauseBtn.addEventListener('click', togglePlayPause);
@@ -148,6 +179,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     speedControl.addEventListener('input', () => {
         updateSpeedText();
+        totalDuration = calculateDuration();
+        updateTimeLeft();
         if (isPlaying) {
             pauseScrolling();
             startScrolling();
@@ -155,6 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     
     fontSizeControl.addEventListener('input', updateFontSize);
+    fullscreenToggle.addEventListener('click', toggleFullscreen);
 
     // Keyboard controls
     document.addEventListener('keydown', (e) => {
@@ -165,6 +199,8 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             speedControl.value = Math.min(10, parseInt(speedControl.value) + 1);
             updateSpeedText();
+            totalDuration = calculateDuration();
+            updateTimeLeft();
             if (isPlaying) {
                 pauseScrolling();
                 startScrolling();
@@ -173,6 +209,8 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             speedControl.value = Math.max(1, parseInt(speedControl.value) - 1);
             updateSpeedText();
+            totalDuration = calculateDuration();
+            updateTimeLeft();
             if (isPlaying) {
                 pauseScrolling();
                 startScrolling();
@@ -183,6 +221,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (e.code === 'KeyD' && e.ctrlKey) {
             e.preventDefault();
             darkModeToggle.click();
+        } else if (e.code === 'KeyF' && e.ctrlKey) {
+            e.preventDefault();
+            toggleFullscreen();
         }
     });
 
@@ -190,4 +231,5 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSpeedText();
     updateFontSize();
     addGhibliEffects();
+    updateTimeLeft();
 });

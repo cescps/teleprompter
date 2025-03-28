@@ -13,34 +13,30 @@
     <div class="container">
         <header>
             <h1>Ghibli Teleprompter</h1>
-            <button id="dark-mode-toggle" class="icon-btn" aria-label="Toggle dark mode">🌙</button>
         </header>
+
+        <div class="controls">
+            <div class="control-buttons">
+                <button id="play-pause" class="btn">▶</button>
+                <button id="stop" class="btn">■</button>
+                <span id="time-left">Temps restant: 00:00</span>
+            </div>
+            <div class="slider-control">
+                <label for="font-size">Mida</label>
+                <input type="range" id="font-size" min="16" max="72" value="32">
+            </div>
+            <div class="slider-control">
+                <label for="speed-control">Velocitat</label>
+                <input type="range" id="speed-control" min="1" max="10" value="5">
+            </div>
+            <button id="fullscreen-toggle" class="btn">Pantalla completa</button>
+        </div>
 
         <div class="prompter-window">
             <div class="teleprompter">
                 <div id="prompter-text">El text apareixerà aquí...</div>
             </div>
             <div class="center-line"></div>
-        </div>
-
-        <div class="controls">
-            <div class="control-buttons">
-                <button id="play-pause" class="btn">▶</button>
-                <button id="stop" class="btn">■</button>
-                <button id="restart" class="btn">↺</button>
-            </div>
-            
-            <div class="slider-control">
-                <label for="speed-control">Velocitat</label>
-                <input type="range" id="speed-control" min="1" max="10" value="5">
-                <span id="speed-value">Normal</span>
-            </div>
-            
-            <div class="slider-control">
-                <label for="font-size">Mida</label>
-                <input type="range" id="font-size" min="16" max="72" value="32">
-                <span id="font-size-value">32px</span>
-            </div>
         </div>
 
         <div class="text-input">
