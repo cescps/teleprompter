@@ -13,151 +13,122 @@ document.addEventListener('DOMContentLoaded', function() {
     const fontSizeValue = document.getElementById('fontSizeValue');
     const marginControl = document.getElementById('marginControl');
     const marginValue = document.getElementById('marginValue');
-    const leftMarginGuide = document.getElementById('leftMarginGuide');
-    const rightMarginGuide = document.getElementById('rightMarginGuide');
     const elapsedTimeDisplay = document.getElementById('elapsedTime');
     const totalTimeDisplay = document.getElementById('totalTime');
 
-    // Teleprompter state
-    let isPlaying = false;
-    let scrollInterval = null;
-    let timerInterval = null;
-    let elapsedSeconds = 0;
-    let totalSeconds = 0;
+    // State variables
     let scrollSpeed = 3;
     let fontSize = 50;
     let marginSize = 0;
+    let isPlaying = false;
+    let timer = null;
+    let elapsedSeconds = 0;
+    let totalSeconds = 0;
 
     // Initialize
+    pauseButton.disabled = true;
     updateFontSize();
     updateSpeedDisplay();
     updateMargins();
-    pauseButton.disabled = true;
 
-    // Event Listeners
-    loadScriptBtn.addEventListener('click', loadScript);
-    playButton.addEventListener('click', startTeleprompter);
-    pauseButton.addEventListener('click', pauseTeleprompter);
-    resetButton.addEventListener('click', resetTeleprompter);
-    
+    // Load script
+    loadScriptBtn.addEventListener('click', function() {
+        const text = scriptInput.value;
+        if(!text.trim()) {
+            alert('Please enter some text first!');
+            return;
+        }
+        teleprompterContent.textContent = text;
+        teleprompterDisplay.scrollTop = 0;
+        
+        // Calculate approximate reading time
+        const wordCount = text.split(/\s+/).length;
+        totalSeconds = Math.round(wordCount / 2);
+        elapsedSeconds = 0;
+        updateTimerDisplay();
+    });
+
+    // Play button
+    playButton.addEventListener('click', function() {
+        if(teleprompterContent.textContent.trim() === 'Load your script to begin...') {
+            alert('Please load a script first!');
+            return;
+        }
+        
+        isPlaying = true;
+        playButton.disabled = true;
+        pauseButton.disabled = false;
+        
+        // Simple auto-scroll at consistent intervals
+        timer = setInterval(function() {
+            teleprompterDisplay.scrollTop += scrollSpeed;
+            
+            // Update timer
+            elapsedSeconds++;
+            updateTimerDisplay();
+            
+            // Check if reached the end
+            if(teleprompterDisplay.scrollTop >= teleprompterDisplay.scrollHeight - teleprompterDisplay.clientHeight) {
+                clearInterval(timer);
+                playButton.disabled = false;
+                pauseButton.disabled = true;
+                isPlaying = false;
+            }
+        }, 100);
+    });
+
+    // Pause button
+    pauseButton.addEventListener('click', function() {
+        isPlaying = false;
+        playButton.disabled = false;
+        pauseButton.disabled = true;
+        clearInterval(timer);
+    });
+
+    // Reset button
+    resetButton.addEventListener('click', function() {
+        isPlaying = false;
+        playButton.disabled = false;
+        pauseButton.disabled = true;
+        clearInterval(timer);
+        teleprompterDisplay.scrollTop = 0;
+        elapsedSeconds = 0;
+        updateTimerDisplay();
+    });
+
+    // Speed control
     speedControl.addEventListener('input', function() {
         scrollSpeed = parseInt(this.value);
-        updateSpeedDisplay();
-        if (isPlaying) {
-            restartScroll();
-        }
+        speedValue.textContent = scrollSpeed;
     });
-    
+
+    // Font size control
     fontSizeControl.addEventListener('input', function() {
         fontSize = parseInt(this.value);
         updateFontSize();
     });
-    
+
+    // Margin control
     marginControl.addEventListener('input', function() {
         marginSize = parseInt(this.value);
         updateMargins();
     });
 
-    // Functions
-    function loadScript() {
-        const text = scriptInput.value;
-        if (text.trim() === '') {
-            alert('Please enter some text first!');
-            return;
-        }
-        
-        // Reset everything
-        resetTeleprompter();
-        
-        // Load text into teleprompter
-        teleprompterContent.textContent = text;
-        
-        // Estimate total time (rough calculation based on average reading speed)
-        const wordCount = text.split(/\s+/).length;
-        totalSeconds = Math.max(Math.round(wordCount / (scrollSpeed * 2)), 10);
-        updateTimerDisplay();
+    // Helper functions
+    function updateFontSize() {
+        teleprompterContent.style.fontSize = `${fontSize}px`;
+        fontSizeValue.textContent = `${fontSize}px`;
     }
 
-    function startTeleprompter() {
-        if (teleprompterContent.textContent.trim() === '') {
-            alert('Please load a script first!');
-            return;
-        }
-        
-        if (!isPlaying) {
-            isPlaying = true;
-            playButton.disabled = true;
-            pauseButton.disabled = false;
-            
-            // Start scrolling with setInterval for reliability
-            scrollInterval = setInterval(function() {
-                teleprompterDisplay.scrollTop += scrollSpeed;
-                
-                // Auto-pause at the end
-                if (teleprompterDisplay.scrollTop >= teleprompterDisplay.scrollHeight - teleprompterDisplay.clientHeight) {
-                    pauseTeleprompter();
-                }
-            }, 50);
-            
-            // Start timer
-            timerInterval = setInterval(updateTimer, 1000);
-        }
+    function updateSpeedDisplay() {
+        speedValue.textContent = scrollSpeed;
     }
 
-    function pauseTeleprompter() {
-        isPlaying = false;
-        playButton.disabled = false;
-        pauseButton.disabled = true;
-        
-        if (scrollInterval) {
-            clearInterval(scrollInterval);
-            scrollInterval = null;
-        }
-        
-        if (timerInterval) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-        }
-    }
-
-    function resetTeleprompter() {
-        // Stop everything
-        pauseTeleprompter();
-        
-        // Reset button states
-        playButton.disabled = false;
-        pauseButton.disabled = true;
-        
-        // Reset display position
-        teleprompterDisplay.scrollTop = 0;
-        
-        // Reset timer
-        elapsedSeconds = 0;
-        updateTimerDisplay();
-    }
-
-    function restartScroll() {
-        if (isPlaying) {
-            // Clear existing interval
-            if (scrollInterval) {
-                clearInterval(scrollInterval);
-            }
-            
-            // Start new interval with updated speed
-            scrollInterval = setInterval(function() {
-                teleprompterDisplay.scrollTop += scrollSpeed;
-                
-                // Auto-pause at the end
-                if (teleprompterDisplay.scrollTop >= teleprompterDisplay.scrollHeight - teleprompterDisplay.clientHeight) {
-                    pauseTeleprompter();
-                }
-            }, 50);
-        }
-    }
-
-    function updateTimer() {
-        elapsedSeconds++;
-        updateTimerDisplay();
+    function updateMargins() {
+        const marginPercentage = `${marginSize}%`;
+        teleprompterContent.style.paddingLeft = marginPercentage;
+        teleprompterContent.style.paddingRight = marginPercentage;
+        marginValue.textContent = marginPercentage;
     }
 
     function updateTimerDisplay() {
@@ -166,28 +137,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function formatTime(seconds) {
-        const minutes = Math.floor(seconds / 60);
-        const remainingSeconds = seconds % 60;
-        return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
-    }
-
-    function updateSpeedDisplay() {
-        speedValue.textContent = scrollSpeed;
-    }
-
-    function updateFontSize() {
-        teleprompterContent.style.fontSize = `${fontSize}px`;
-        fontSizeValue.textContent = `${fontSize}px`;
-    }
-
-    function updateMargins() {
-        const marginPercentage = `${marginSize}%`;
-        teleprompterContent.style.paddingLeft = marginPercentage;
-        teleprompterContent.style.paddingRight = marginPercentage;
-        marginValue.textContent = marginPercentage;
-        
-        // Update margin guides
-        leftMarginGuide.style.left = marginPercentage;
-        rightMarginGuide.style.right = marginPercentage;
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
     }
 });

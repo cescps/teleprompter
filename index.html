@@ -10,7 +10,7 @@
     <div class="container">
         <div class="input-section">
             <h2>Script Input</h2>
-            <textarea id="scriptInput" placeholder="Enter your script here..."></textarea>
+            <textarea id="scriptInput" placeholder="Enter your script here...">This is a sample text for the teleprompter. You can replace this with your own script and adjust the speed, font size, and margins as needed.</textarea>
             <button id="loadScript">Load to Teleprompter</button>
         </div>
 
@@ -19,15 +19,11 @@
                 <span id="elapsedTime">00:00</span> / <span id="totalTime">00:00</span>
             </div>
             
-            <div class="teleprompter-display" id="teleprompterDisplay">
-                <div class="margin-guide-left" id="leftMarginGuide"></div>
-                <div class="margin-guide-right" id="rightMarginGuide"></div>
-                <div class="teleprompter-content" id="teleprompterContent"></div>
+            <div id="teleprompterDisplay">
+                <div id="teleprompterContent">Load your script to begin...</div>
             </div>
         </div>
     </div>
-    
-<br><br><br><br><br><br><br><br><br>
     
     <div class="floating-controls">
         <div class="controls">
