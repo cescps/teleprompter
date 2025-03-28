@@ -59,13 +59,35 @@ document.addEventListener('DOMContentLoaded', function() {
         playButton.disabled = true;
         pauseButton.disabled = false;
         
-        // Simple auto-scroll at consistent intervals
+        // Start timer
+        let timerCounter = 0;
         timer = setInterval(function() {
-            teleprompterDisplay.scrollTop += scrollSpeed;
+            timerCounter++;
+            if (timerCounter % 10 === 0) { // Update timer display once per second
+                elapsedSeconds++;
+                updateTimerDisplay();
+            }
+        }, 100);
+        
+        // Use requestAnimationFrame for smoother scrolling
+        let lastTimestamp = null;
+        let scrollPixelsPerSecond = scrollSpeed * 20; // Convert slider value to pixels per second
+        
+        function smoothScroll(timestamp) {
+            if (!isPlaying) return;
             
-            // Update timer
-            elapsedSeconds++;
-            updateTimerDisplay();
+            if (!lastTimestamp) {
+                lastTimestamp = timestamp;
+                requestAnimationFrame(smoothScroll);
+                return;
+            }
+            
+            const elapsed = timestamp - lastTimestamp;
+            lastTimestamp = timestamp;
+            
+            // Calculate how much to scroll this frame based on elapsed time
+            const pixelsToScroll = (elapsed / 1000) * scrollPixelsPerSecond;
+            teleprompterDisplay.scrollTop += pixelsToScroll;
             
             // Check if reached the end
             if(teleprompterDisplay.scrollTop >= teleprompterDisplay.scrollHeight - teleprompterDisplay.clientHeight) {
@@ -73,8 +95,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 playButton.disabled = false;
                 pauseButton.disabled = true;
                 isPlaying = false;
+                return;
             }
-        }, 100);
+            
+            requestAnimationFrame(smoothScroll);
+        }
+        
+        requestAnimationFrame(smoothScroll);
     });
 
     // Pause button

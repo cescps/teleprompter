@@ -90,6 +90,7 @@ body {
     text-align: center;
     color: white;
     padding: 0;
+    scroll-behavior: auto; /* Changed from smooth to allow JS smooth scrolling */
 }
 
 #teleprompterContent {
