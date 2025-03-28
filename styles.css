@@ -91,7 +91,6 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    scroll-behavior: smooth;
 }
 
 .teleprompter-content {

@@ -20,8 +20,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Teleprompter state
     let isPlaying = false;
-    let scrollInterval;
-    let timerInterval;
+    let scrollInterval = null;
+    let timerInterval = null;
     let elapsedSeconds = 0;
     let totalSeconds = 0;
     let scrollSpeed = 3;
@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', function() {
     updateFontSize();
     updateSpeedDisplay();
     updateMargins();
+    pauseButton.disabled = true;
 
     // Event Listeners
     loadScriptBtn.addEventListener('click', loadScript);
@@ -88,8 +89,15 @@ document.addEventListener('DOMContentLoaded', function() {
             playButton.disabled = true;
             pauseButton.disabled = false;
             
-            // Start scrolling
-            restartScroll();
+            // Start scrolling with setInterval for reliability
+            scrollInterval = setInterval(function() {
+                teleprompterDisplay.scrollTop += scrollSpeed;
+                
+                // Auto-pause at the end
+                if (teleprompterDisplay.scrollTop >= teleprompterDisplay.scrollHeight - teleprompterDisplay.clientHeight) {
+                    pauseTeleprompter();
+                }
+            }, 50);
             
             // Start timer
             timerInterval = setInterval(updateTimer, 1000);
@@ -97,13 +105,18 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function pauseTeleprompter() {
-        if (isPlaying) {
-            isPlaying = false;
-            playButton.disabled = false;
-            pauseButton.disabled = true;
-            
+        isPlaying = false;
+        playButton.disabled = false;
+        pauseButton.disabled = true;
+        
+        if (scrollInterval) {
             clearInterval(scrollInterval);
+            scrollInterval = null;
+        }
+        
+        if (timerInterval) {
             clearInterval(timerInterval);
+            timerInterval = null;
         }
     }
 
@@ -113,7 +126,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Reset button states
         playButton.disabled = false;
-        pauseButton.disabled = false;
+        pauseButton.disabled = true;
         
         // Reset display position
         teleprompterDisplay.scrollTop = 0;
@@ -124,39 +137,26 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function restartScroll() {
-        clearInterval(scrollInterval);
-        
-        // Using requestAnimationFrame for smoother scrolling
-        let lastTime = null;
-        
-        function step(timestamp) {
-            if (!isPlaying) return;
+        if (isPlaying) {
+            // Clear existing interval
+            if (scrollInterval) {
+                clearInterval(scrollInterval);
+            }
             
-            if (!lastTime) lastTime = timestamp;
-            const elapsed = timestamp - lastTime;
-            
-            if (elapsed > (50 - scrollSpeed * 2)) {
+            // Start new interval with updated speed
+            scrollInterval = setInterval(function() {
                 teleprompterDisplay.scrollTop += scrollSpeed;
-                lastTime = timestamp;
                 
                 // Auto-pause at the end
                 if (teleprompterDisplay.scrollTop >= teleprompterDisplay.scrollHeight - teleprompterDisplay.clientHeight) {
                     pauseTeleprompter();
-                    return;
                 }
-            }
-            
-            requestAnimationFrame(step);
+            }, 50);
         }
-        
-        requestAnimationFrame(step);
     }
 
     function updateTimer() {
         elapsedSeconds++;
-        if (elapsedSeconds >= totalSeconds) {
-            clearInterval(timerInterval);
-        }
         updateTimerDisplay();
     }
 
