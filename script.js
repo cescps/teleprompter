@@ -76,7 +76,17 @@ document.addEventListener('DOMContentLoaded', function() {
             alert('Please enter some text first!');
             return;
         }
-        teleprompterContent.textContent = text;
+        
+        // Escape HTML and convert line breaks to <br> tags
+        const escapedText = text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;')
+            .replace(/\n/g, '<br>');
+            
+        teleprompterContent.innerHTML = escapedText;
         teleprompterDisplay.scrollTop = 0;
         
         // Store word count for future calculations
@@ -143,7 +153,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (wordCount > 0) {
                         updateElapsedTimeFromScroll();
                     }
-                }
+                } 
                 break;
             case ' ':
                 // Toggle play/pause
