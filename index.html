@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ca">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,8 +11,8 @@
     <div id="app" class="edit-mode">
         <div class="input-container">
             <div class="input-section">
-                <h2>Script Input</h2>
-                <textarea id="scriptInput" placeholder="Enter your script here...">
+                <h2>Guió</h2>
+                <textarea id="scriptInput" placeholder="Escriu el guió aquí…">
 Això és un text de prova.
 
 CARACTERÍSTIQUES:
@@ -30,8 +30,8 @@ DRECERES DE TECLAT:
 
 vagi bé</textarea>
                 <div class="input-controls">
-                    <button id="loadScript">Load to Teleprompter</button>
-                    <button id="togglePresentationMode">Enter Presentation Mode</button>
+                    <button id="loadScript">Carrega el guió</button>
+                    <button id="togglePresentationMode">Presentació</button>
                 </div>
             </div> 
         </div>
@@ -43,7 +43,7 @@ vagi bé</textarea>
                 </div>
                 
                 <div id="teleprompterDisplay">
-                    <div id="teleprompterContent">Load your script to begin...</div>
+                    <div id="teleprompterContent">Carrega el guió per començar…</div>
                 </div>
             </div>
         </div>
@@ -52,27 +52,27 @@ vagi bé</textarea>
     <div class="floating-controls">
         <div class="controls">
             <div class="playback-controls">
-                <button id="playButton">Play</button>
-                <button id="pauseButton">Pause</button>
-                <button id="resetButton">Reset</button>
-                <button id="exitPresentationMode" class="hidden">Exit</button>
+                <button id="playButton">Inicia</button>
+                <button id="pauseButton">Pausa</button>
+                <button id="resetButton">Reinicia</button>
+                <button id="exitPresentationMode" class="hidden">Surt</button>
             </div>
             
             <div class="settings-controls">
                 <div class="control-group">
-                    <label for="speedControl">Speed:</label>
+                    <label for="speedControl">Ritme</label>
                     <input type="range" id="speedControl" min="1" max="10" value="3">
                     <span id="speedValue">3</span>
                 </div>
                 
                 <div class="control-group">
-                    <label for="fontSizeControl">Font Size:</label>
+                    <label for="fontSizeControl">Lletra</label>
                     <input type="range" id="fontSizeControl" min="20" max="150" value="50">
                     <span id="fontSizeValue">50px</span>
                 </div>
                 
                 <div class="control-group">
-                    <label for="marginControl">Margins:</label>
+                    <label for="marginControl">Marges</label>
                     <input type="range" id="marginControl" min="0" max="30" value="0">
                     <span id="marginValue">0%</span>
                 </div>

@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', function() {
         exitPresentationModeBtn.classList.remove('hidden');
         
         // If there's text, load it to the teleprompter if not already loaded
-        if (scriptInput.value.trim() && teleprompterContent.textContent === 'Load your script to begin...') {
+        if (scriptInput.value.trim() && teleprompterContent.textContent === 'Carrega el guió per començar…') {
             loadScript();
         }
     }
@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function loadScript() {
         const text = scriptInput.value;
         if(!text.trim()) {
-            alert('Please enter some text first!');
+            alert('Escriu el guió primer.');
             return;
         }
         
@@ -218,8 +218,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Helper functions
     function togglePlayPause() {
-        if(teleprompterContent.textContent.trim() === 'Load your script to begin...') {
-            alert('Please load a script first!');
+        if(teleprompterContent.textContent.trim() === 'Carrega el guió per començar…') {
+            alert('Carrega el guió primer.');
             return;
         }
         
