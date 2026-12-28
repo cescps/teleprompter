@@ -1,85 +1,128 @@
 <!DOCTYPE html>
 <html lang="ca">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teleprompter</title>
-    <link rel="stylesheet" href="styles.css">
-    <meta name="description" content="Teleprompter web per a la lectura de guions amb velocitat ajustable, control de mida de text i marges laterals, ideal per a presentacions i enregistraments.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Teleprompter</title>
+<meta name="description" content="Enganxa el guió, mira la càmera i llegeix. El text puja sol a les paraules per minut que triïs. El guió no surt del teu navegador.">
+<link rel="canonical" href="https://teleprompter.cps.cat/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ca_ES">
+<meta property="og:url" content="https://teleprompter.cps.cat/">
+<meta property="og:title" content="Teleprompter">
+<meta property="og:description" content="Enganxa el guió, mira la càmera i llegeix. El text puja sol.">
+<meta property="og:image" content="https://teleprompter.cps.cat/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un guió en lletra molt gran amb la marca vermella de lectura">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
-<body>
-    <div id="app" class="edit-mode">
-        <div class="input-container">
-            <div class="input-section">
-                <h2>Guió</h2>
-                <textarea id="scriptInput" placeholder="Escriu el guió aquí…">
-Això és un text de prova.
+<body data-vista="escriure">
 
-CARACTERÍSTIQUES:
-- Ajusta la velocitat de lectura
-- Canvia la mida del text
-- Modifica els marges laterals
-- Mode de presentació a pantalla completa
+<main id="escriure">
+  <header>
+    <h1>Teleprompter</h1>
+    <a href="https://cps.cat/">cps.cat</a>
+    <span class="espai"></span>
+    <button type="button" id="buida" class="pla">Buida</button>
+    <button type="button" class="pla" data-ajustos>Ajustos</button>
+  </header>
+  <textarea id="guio" aria-label="El teu guió" placeholder="Enganxa o escriu el guió aquí" spellcheck="false" autocapitalize="sentences"></textarea>
+  <footer>
+    <p id="durada" aria-live="off"><strong id="temps">0:00</strong> <span id="paraules"></span></p>
+    <button type="button" id="comenca" class="principal">Comença</button>
+  </footer>
+</main>
 
-DRECERES DE TECLAT:
-- Espai: Inicia/Pausa la lectura
-- Fletxes Amunt/Avall: Augmentar/Disminuir velocitat
-- Fletxes Esquerra/Dreta: Reduir/Augmentar mida del text
-- R: Reiniciar el teleprompter
-- Esc: Sortir del mode presentació
-
-vagi bé</textarea>
-                <div class="input-controls">
-                    <button id="loadScript">Carrega el guió</button>
-                    <button id="togglePresentationMode">Presentació</button>
-                </div>
-            </div> 
-        </div>
-
-        <div class="teleprompter-container">
-            <div class="teleprompter-section">
-                <div class="timer-display">
-                    <span id="elapsedTime">00:00</span> / <span id="totalTime">00:00</span>
-                </div>
-                
-                <div id="teleprompterDisplay">
-                    <div id="teleprompterContent">Carrega el guió per començar…</div>
-                </div>
-            </div>
-        </div>
+<section id="llegir" aria-label="Lectura" tabindex="-1">
+  <div id="pantalla">
+    <div id="text"></div>
+    <div id="dit"></div>
+    <div id="linia" aria-hidden="true"></div>
+    <div id="compte" hidden><b role="timer"></b></div>
+  </div>
+  <div id="comandaments">
+    <div class="avanc">
+      <span id="fet">0:00</span>
+      <input type="range" id="posicio" min="0" max="1000" value="0" aria-label="Posició al guió">
+      <span id="total">0:00</span>
     </div>
-    
-    <div class="floating-controls">
-        <div class="controls">
-            <div class="playback-controls">
-                <button id="playButton">Inicia</button>
-                <button id="pauseButton">Pausa</button>
-                <button id="resetButton">Reinicia</button>
-                <button id="exitPresentationMode" class="hidden">Surt</button>
-            </div>
-            
-            <div class="settings-controls">
-                <div class="control-group">
-                    <label for="speedControl">Ritme</label>
-                    <input type="range" id="speedControl" min="1" max="10" value="3">
-                    <span id="speedValue">3</span>
-                </div>
-                
-                <div class="control-group">
-                    <label for="fontSizeControl">Lletra</label>
-                    <input type="range" id="fontSizeControl" min="20" max="150" value="50">
-                    <span id="fontSizeValue">50px</span>
-                </div>
-                
-                <div class="control-group">
-                    <label for="marginControl">Marges</label>
-                    <input type="range" id="marginControl" min="0" max="30" value="0">
-                    <span id="marginValue">0%</span>
-                </div>
-            </div>
-        </div>
+    <div class="ritme">
+      <button type="button" id="lent">Més lent</button>
+      <button type="button" id="marxa" class="principal">Continua</button>
+      <button type="button" id="rapid">Més ràpid</button>
     </div>
-    
-    <script src="script.js"></script>
+    <p id="ara" aria-live="polite"></p>
+    <div class="altres">
+      <button type="button" id="surt" class="pla">Guió</button>
+      <button type="button" id="principi" class="pla">Del principi</button>
+      <button type="button" class="pla" data-ajustos>Ajustos</button>
+    </div>
+  </div>
+</section>
+
+<dialog id="ajustos" aria-labelledby="tAjustos">
+  <form method="dialog">
+    <div class="cap"><h2 id="tAjustos">Ajustos</h2><button class="pla">Fet</button></div>
+
+    <fieldset id="modes" hidden>
+      <legend>Com avança</legend>
+      <div class="tria">
+        <label><input type="radio" name="mode" value="constant"><span>Velocitat constant</span></label>
+        <label><input type="radio" name="mode" value="veu"><span>Segueix la meva veu</span></label>
+      </div>
+      <p class="nota" id="avisVeu">Fa servir el micròfon. Segons el navegador, la veu pot passar pels servidors del fabricant.</p>
+    </fieldset>
+
+    <label class="llisca" id="filaVelocitat">Velocitat <output></output><input type="range" name="ppm" min="60" max="260" step="5"></label>
+    <label class="llisca">Lletra <output></output><input type="range" name="mida" min="6" max="30" step=".5"></label>
+    <label class="llisca">Marges <output></output><input type="range" name="marge" min="0" max="30" step="1"></label>
+
+    <fieldset>
+      <legend>Alineació</legend>
+      <div class="tria">
+        <label><input type="radio" name="alinea" value="esquerra"><span>Esquerra</span></label>
+        <label><input type="radio" name="alinea" value="centre"><span>Centre</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Color</legend>
+      <div class="tria colors">
+        <label><input type="radio" name="color" value="blanc"><span>Blanc</span></label>
+        <label><input type="radio" name="color" value="groc"><span>Groc</span></label>
+        <label><input type="radio" name="color" value="paper"><span>Paper</span></label>
+      </div>
+    </fieldset>
+
+    <label class="commuta"><span>Mirall<small>Per a teleprompters de vidre</small></span><input type="checkbox" role="switch" name="mirall"></label>
+    <label class="commuta" id="filaCompleta"><span>Pantalla completa<small>En començar a llegir</small></span><input type="checkbox" role="switch" name="completa"></label>
+    <p class="nota" id="notaCompleta" hidden>Per tenir-lo a pantalla completa, afegeix la web a la pantalla d'inici.</p>
+    <p class="nota" id="notaDesperta" hidden>Aquest navegador no pot mantenir la pantalla encesa. Allarga'n el temps de bloqueig abans de gravar.</p>
+
+    <h3>Teclat i comandament</h3>
+    <dl>
+      <dt>Espai, Av Pàg o →</dt><dd>Atura i continua</dd>
+      <dt>Re Pàg o ←</dt><dd>Torna una frase enrere</dd>
+      <dt>↑ i ↓</dt><dd>Més ràpid i més lent</dd>
+      <dt>+ i −</dt><dd>Mida de la lletra</dd>
+      <dt>R</dt><dd>Del principi</dd>
+      <dt>Esc</dt><dd>Torna al guió</dd>
+    </dl>
+    <p class="nota">Un comandament de presentacions Bluetooth hi funciona igual: endavant atura i continua, enrere repeteix la frase.</p>
+    <p class="nota">El guió i els ajustos es desen només en aquest navegador.</p>
+  </form>
+</dialog>
+
+<p id="avis" role="status"></p>
+<script src="script.js?v=2"></script>
 </body>
 </html>

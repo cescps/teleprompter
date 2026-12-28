@@ -1,292 +1,127 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+@font-face { font-family: Inter; src: url(inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+
+:root { --fons: #000; --lletra: #fff; --accent: #ff4747; --sobre: #000; --gris: #b5b0ae; --peca: #1d1b1b; --ratlla: #3a3636; color-scheme: dark }
+[data-color=groc] { --lletra: #ffe45c }
+
+* { box-sizing: border-box; margin: 0; padding: 0 }
+[hidden] { display: none !important }
+html { background: #000; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+body { position: fixed; inset: 0; overflow: hidden; background: #000; color: #fff; font: 500 16px/1.4 Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent }
+button, input, textarea { font: inherit; color: inherit }
+button { border: 0; border-radius: 14px; background: var(--peca); min-height: 48px; padding: 0 16px; font-weight: 650; cursor: pointer; touch-action: manipulation }
+button:active { opacity: .7 }
+.pla { background: none; border-radius: 8px; padding: 0 10px; color: var(--gris) }
+.principal { background: var(--accent); color: #000; font-weight: 750 }
+.principal:disabled { background: var(--peca); color: var(--gris); cursor: default; opacity: 1 }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+@media (hover: hover) { .pla:hover { color: #fff } }
+
+/* Escriure */
+#escriure { container-type: size; display: flex; flex-direction: column; height: var(--alt, 100%);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+#escriure > * { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: 20px }
+#escriure header { display: flex; align-items: center; padding-block: 8px; padding-right: 10px }
+h1 { font-size: 16px; font-weight: 700; letter-spacing: -.02em }
+header a { color: var(--gris); text-decoration: none; padding: 12px 10px; font-size: 14px }
+.espai { flex: 1 }
+#guio { flex: 1; min-height: 0; background: none; border: 0; outline: 0; resize: none; padding-block: 12px 24px; caret-color: var(--accent);
+  font-size: clamp(27px, 4.4cqw, 50px); font-weight: 650; line-height: 1.25; letter-spacing: -.025em; scrollbar-width: thin; scrollbar-color: #444 #000 }
+#guio::placeholder { color: #8d8785; opacity: 1 }
+#escriure footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 12px 16px; border-top: 1px solid var(--ratlla) }
+#durada { display: flex; align-items: center; gap: 14px; line-height: 1.25; flex: 1 1 auto; color: var(--gris) }
+#temps { font-size: 52px; line-height: 1; font-weight: 750; letter-spacing: -.05em; color: #fff; font-variant-numeric: tabular-nums }
+#comenca { flex: 1 1 100%; min-height: 68px; font-size: 24px; letter-spacing: -.03em; border-radius: 18px }
+@container (min-width: 700px) { #comenca { flex: 0 0 300px } }
+@container (max-height: 440px) {
+  #escriure header { padding-block: 0 }
+  #guio { font-size: 26px; padding-block: 4px 8px }
+  #escriure footer { flex-wrap: nowrap; padding-block: 8px; gap: 12px }
+  #temps { font-size: 32px } #durada { gap: 10px; font-size: 14px; line-height: 1.2 }
+  #comenca { flex: 0 0 auto; min-width: 150px; min-height: 48px; font-size: 19px; border-radius: 14px }
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background-color: #000;
-    color: #fff;
-    line-height: 1.6;
-    height: 100vh;
-    position: relative;
-    overflow: hidden;
+/* Llegir */
+#llegir { position: fixed; inset: 0; background: var(--fons); color: var(--lletra); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; outline: 0; visibility: hidden }
+[data-vista=llegir] #llegir, [data-vista=prova] #llegir { visibility: visible }
+[data-vista=llegir] #escriure, [data-vista=prova] #escriure { visibility: hidden }
+[data-color=paper] #pantalla { --fons: #fff; --lletra: #000; --accent: #d42a2a; background: #fff; color: #000 }
+#pantalla { position: absolute; inset: 0; background: var(--fons); overflow: hidden }
+[data-mirall] #pantalla { transform: scaleX(-1) }
+#text { position: absolute; top: var(--linia); left: 0; right: 0; padding-inline: calc(max(24px, 3.5vw, env(safe-area-inset-left), env(safe-area-inset-right)) + var(--marge, 0%));
+  font-size: var(--mida); font-weight: 700; line-height: 1.25; letter-spacing: -.02em; will-change: transform }
+[data-alinea=centre] #text { text-align: center }
+#text p.aire { margin-top: .5em }
+#text span { white-space: nowrap }
+#text span.parteix { white-space: normal; overflow-wrap: anywhere }
+/* El que ja s'ha dit: un vel fix del color del fons, sense tocar cap paraula. */
+#dit { position: absolute; inset: 0 0 auto; height: calc(var(--linia) - .5 * var(--fila)); pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--fons) 68%, transparent) calc(100% - .5 * var(--fila)), transparent) }
+#linia { position: absolute; top: var(--linia); left: 0; right: 0; height: 0; pointer-events: none }
+#linia::before, #linia::after { content: ""; position: absolute; top: -13px; border: solid transparent; border-width: 13px 0 13px 17px; border-left-color: var(--accent); left: 0 }
+#linia::after { left: auto; right: 0; transform: scaleX(-1) }
+#compte { position: absolute; inset: calc(var(--linia) + 1.12 * var(--fila)) 0 0; container-type: size; display: grid; place-items: center; background: var(--fons); color: var(--accent) }
+#compte b { font-size: min(74cqh, 70cqw); line-height: .8; font-weight: 800; letter-spacing: -.06em }
+
+#comandaments { position: absolute; inset: auto 0 0; background: #000; color: #fff; border-top: 1px solid var(--ratlla); display: grid; gap: 10px; touch-action: auto;
+  padding: 10px max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); transition: opacity .16s ease-out, visibility .16s }
+#llegir:not(.mostra) #comandaments { opacity: 0; visibility: hidden }
+#llegir:not(.mostra) { cursor: none }
+.avanc { display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; font-size: 15px }
+.avanc input { flex: 1; min-width: 0 }
+.avanc span { min-width: 5ch } #total { text-align: right; color: var(--gris) }
+.ritme { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px }
+.ritme button { min-height: 72px; font-size: 17px; padding: 0 6px; letter-spacing: -.02em }
+.ritme .principal { font-size: 21px; letter-spacing: -.03em }
+#ara { text-align: center; font-size: 15px; color: var(--gris); font-variant-numeric: tabular-nums }
+#ara b { color: #fff }
+.altres { display: flex; justify-content: space-between }
+.veu #lent, .veu #rapid { display: none } .veu .ritme { grid-template-columns: 1fr }
+@media (min-width: 700px) {
+  #comandaments { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 20px }
+  .avanc { grid-column: 1 / -1 }
+  .ritme { grid-column: 2; grid-template-columns: 1fr 1.25fr 1fr; width: 100%; max-width: 620px; margin: auto }
+  #ara { grid-column: 1; grid-row: 2 }
+}
+@media (min-width: 700px) and (max-height: 480px) {
+  #comandaments { gap: 0 12px; padding-top: 2px }
+  .ritme button { min-height: 52px; font-size: 16px } .avanc input { height: 36px }
 }
 
-/* App Container with Modes */
-#app {
-    width: 100%;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    transition: all 0.3s ease;
+/* Lliscadors, commutadors i tries */
+input[type=range] { appearance: none; -webkit-appearance: none; background: none; height: 44px; width: 100%; cursor: pointer }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: #6b6563 }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: #6b6563 }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11px; border-radius: 50%; background: #fff }
+input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff }
+
+dialog { position: fixed; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 560px; max-height: 60dvh; overflow: auto; overscroll-behavior: contain; background: #141212; color: #fff; border: 0; border-radius: 22px 22px 0 0;
+  padding: 0 20px max(20px, env(safe-area-inset-bottom)); scrollbar-width: thin; scrollbar-color: #555 transparent }
+dialog::backdrop { background: none }
+.cap { position: sticky; top: 0; z-index: 1; background: #141212; display: flex; align-items: center; justify-content: space-between; margin: 0 -10px 4px 0; padding: 8px 0 }
+.cap button { color: #fff; font-weight: 700 }
+h2 { font-size: 24px; letter-spacing: -.04em; line-height: 1.2 } h3 { font-size: 16px; margin: 24px 0 8px }
+fieldset { border: 0; margin: 10px 0 14px } legend { margin-bottom: 8px; font-weight: 600 }
+.llisca { display: grid; grid-template-columns: 1fr auto; font-weight: 600 }
+.llisca output { color: var(--gris); font-weight: 500; font-variant-numeric: tabular-nums }
+.llisca input { grid-column: 1 / -1 }
+.tria { display: flex; gap: 8px }
+.tria label { flex: 1; position: relative; cursor: pointer }
+.tria input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer }
+.tria span { display: grid; place-items: center; text-align: center; min-height: 48px; padding: 4px 8px; border-radius: 12px; border: 2px solid var(--ratlla); font-weight: 600; line-height: 1.15 }
+.tria :checked + span { border-color: var(--accent) }
+.tria :focus-visible + span { outline: 3px solid #fff; outline-offset: 2px }
+.colors span { background: #000 } .colors label:nth-child(2) span { color: #ffe45c } .colors label:nth-child(3) span { background: #fff; color: #000 }
+.commuta { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; font-weight: 600; cursor: pointer }
+.commuta small { display: block; font-size: 14px; font-weight: 500; color: var(--gris) }
+.commuta input { appearance: none; -webkit-appearance: none; flex: none; width: 60px; height: 36px; border-radius: 36px; background: #6b6563; position: relative; cursor: pointer }
+.commuta input::before { content: ""; position: absolute; width: 28px; height: 28px; border-radius: 50%; top: 4px; left: 4px; background: #fff; transition: transform .16s ease-out }
+.commuta input:checked { background: var(--accent) } .commuta input:checked::before { transform: translateX(24px) }
+.nota { font-size: 14px; color: var(--gris); margin: 8px 0; max-width: 60ch }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; font-size: 15px } dd { color: var(--gris) }
+@media (min-width: 700px) {
+  dialog { inset: 0 0 0 auto; margin: 0; width: 380px; max-height: none; height: 100%; border-radius: 0; padding-right: max(20px, env(safe-area-inset-right)) }
 }
 
-#app.edit-mode .input-container {
-    display: block;
-}
-
-#app.edit-mode .teleprompter-container {
-    height: calc(100vh - 230px);
-}
-
-#app.presentation-mode .input-container {
-    display: none;
-}
-
-#app.presentation-mode .teleprompter-container {
-    height: 100vh;
-}
-
-.input-container {
-    padding: 20px;
-}
-
-.teleprompter-container {
-    flex-grow: 1;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-
-/* Input Section */
-.input-section {
-    margin-bottom: 20px;
-}
-
-.input-section h2 {
-    margin-bottom: 10px;
-    color: #fff;
-}
-
-#scriptInput {
-    width: 100%;
-    height: 120px;
-    background-color: #222;
-    color: #fff;
-    border: 1px solid #444;
-    padding: 10px;
-    font-size: 16px;
-    resize: vertical;
-}
-
-.input-controls {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
-}
-
-#loadScript, #togglePresentationMode {
-    background-color: #4CAF50;
-    color: white;
-    border: none;
-    padding: 10px 15px;
-    cursor: pointer;
-    font-size: 16px;
-}
-
-#togglePresentationMode {
-    background-color: #3498db;
-}
-
-#loadScript:hover {
-    background-color: #45a049;
-}
-
-#togglePresentationMode:hover {
-    background-color: #2980b9;
-}
-
-/* Teleprompter Section */
-.teleprompter-section {
-    background-color: #111;
-    border: 2px solid #333;
-    border-radius: 5px;
-    padding: 20px;
-    flex-grow: 1;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
-.timer-display {
-    font-size: 24px;
-    text-align: center;
-    margin-bottom: 15px;
-    color: #4CAF50;
-}
-
-#teleprompterDisplay {
-    flex-grow: 1;
-    background-color: #000;
-    border: 1px solid #444;
-    overflow: auto;
-    position: relative;
-    font-size: 50px;
-    line-height: 1.5;
-    text-align: center;
-    color: white;
-    padding: 0;
-    scroll-behavior: auto; /* Changed from smooth to allow JS smooth scrolling */
-}
-
-#teleprompterContent {
-    padding: 20px;
-    padding-bottom: 300px; /* Bottom margin for scrolling */
-}
-
-/* Margin visualization */
-.margin-guide-left, .margin-guide-right {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background-color: rgba(255, 255, 255, 0.2);
-    pointer-events: none;
-}
-
-.margin-guide-left {
-    left: 0;
-}
-
-.margin-guide-right {
-    right: 0;
-}
-
-/* Floating Controls */
-.floating-controls {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: rgba(34, 34, 34, 0.8);
-    border-radius: 15px;
-    padding: 10px 15px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-    z-index: 100;
-    width: auto;
-    max-width: 90%;
-    backdrop-filter: blur(5px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    transition: all 0.3s ease;
-}
-
-.presentation-mode .floating-controls {
-    bottom: 10px;
-    padding: 8px 12px;
-}
-
-/* Controls */
-.controls {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.playback-controls, .settings-controls {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.controls button {
-    padding: 8px 12px;
-    border: none;
-    cursor: pointer;
-    font-size: 14px;
-    border-radius: 4px;
-    transition: all 0.2s ease;
-}
-
-.controls button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-}
-
-#playButton {
-    background-color: #4CAF50;
-    color: white;
-}
-
-#pauseButton {
-    background-color: #f39c12;
-    color: white;
-}
-
-#exitPresentationMode {
-    background-color: #e74c3c;
-    color: white;
-}
-
-#resetButton {
-    background-color: #3498db;
-    color: white;
-}
-
-.control-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
-}
-
-input[type="range"] {
-    width: 100px;
-}
-
-.hidden {
-    display: none !important;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    #teleprompterDisplay {
-        font-size: 35px;
-    }
-    
-    .floating-controls {
-        width: 90%;
-        padding: 8px;
-    }
-
-    .control-group {
-        flex-wrap: wrap;
-    }
-}
-/* Keep the script and controls visible on short screens. */
-body { font-family: system-ui, sans-serif; background:#101416; display:flex; flex-direction:column; height:100dvh }
-#app { flex:1; min-height:0; height:auto }
-#app.edit-mode .teleprompter-container { height:auto; min-height:0 }
-.input-container { padding:16px clamp(14px,4vw,60px); background:#192125 }
-.input-section { margin:0 }
-.input-section h2 { font-size:17px; letter-spacing:-.03em }
-#scriptInput { background:#0f1518; border:1px solid #536167; border-radius:10px; padding:12px; font:16px/1.45 system-ui; height:clamp(75px,15dvh,175px) }
-.input-controls { gap:10px }
-#loadScript,#togglePresentationMode,.controls button { background:#314046; color:#f8fbfb; border:0; border-radius:9px; font:600 14px system-ui; min-height:42px; cursor:pointer }
-#playButton,#loadScript { background:#aff1c6; color:#102820 }
-#pauseButton { background:#ffcd78; color:#302318 }
-#exitPresentationMode { background:#fc9d92; color:#34151a }
-button:hover { filter:brightness(.9) }
-.timer-display { color:#aff1c6; font-variant-numeric:tabular-nums }
-.floating-controls { position:static; transform:none; width:100%; max-width:none; background:#192125; border:0; border-radius:0; box-shadow:none; padding:10px 12px max(10px,env(safe-area-inset-bottom)) }
-.settings-controls { gap:8px 26px; font-size:14px }
-.control-group { margin:0 }
-input[type=range] { accent-color:#aff1c6 }
-@media(max-width:750px){
-  .input-section h2 { display:none }
-  .input-controls button { flex:1; padding:6px }
-  .settings-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
-  .control-group { display:grid; grid-template-columns:auto auto; gap:0 4px; font-size:12px }
-  .control-group input { grid-area:2/1/3/3; width:100%; min-width:0; height:28px }
-  .controls button { padding:6px 12px }
-}
-@media(max-height:500px){
-  #app.edit-mode { flex-direction:row }
-  .input-container { width:42%; padding:8px; overflow:auto }
-  .input-section h2 { display:none }
-  .input-controls { flex-wrap:wrap }
-  #scriptInput { height:20dvh }
-}
+#avis { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 16px; right: 16px; margin: auto; width: fit-content; max-width: 480px; background: #fff; color: #000; border-radius: 12px; padding: 12px 16px; font-weight: 600; z-index: 3 }
+#avis:empty { display: none }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

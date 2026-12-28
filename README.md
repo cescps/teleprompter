@@ -1,24 +1,25 @@
-# Teleprompter Web
+# Teleprompter
 
-## Descripció
+https://teleprompter.cps.cat · HTML, CSS i JavaScript, sense build ni dependències. Es publica amb GitHub Pages des de `main`.
 
-Aquesta aplicació web és un teleprompter digital dissenyat per facilitar la lectura fluida de guions durant presentacions i enregistraments de vídeo. El teleprompter mostra el text a una velocitat ajustable, permetent que el presentador llegeixi de manera natural mentre mira directament a la càmera.
+- **Escriure:** tota la pantalla és el guió, amb les paraules i quant dura en veu alta.
+- **Llegir:** compte enrere de 3 segons i el text puja a velocitat constant. La velocitat és l'alçada del text dividida pel temps que toca (paraules / paraules per minut), de manera que el guió acaba quan diu el rellotge.
+- **Ajustos:** velocitat, lletra, marges, alineació, color, mirall i pantalla completa.
+- El guió i els ajustos es desen a `localStorage` (`teleprompter.guio` i `teleprompter.ajustos`) i no surten del navegador.
 
-## Característiques principals
+## Tecles i comandaments
 
-- **Introducció de text**: Espai per escriure o enganxar el guió a llegir
-- **Mode de presentació**: Visualització a pantalla completa per a ús professional
-- **Control de velocitat**: Ajust de la velocitat de desplaçament del text
-- **Personalització visual**: Opcions per modificar la mida del text i els marges laterals
-- **Temporitzador**: Mostra el temps transcorregut i el temps total estimat de lectura
-- **Controls intuïtius**: Botons per iniciar, pausar i reiniciar la lectura
+| Tecla | Què fa |
+|---|---|
+| Espai, Av Pàg, → | Atura i continua |
+| Re Pàg, ← | Torna una frase enrere |
+| ↑ ↓ | Més ràpid i més lent |
+| + − | Mida de la lletra |
+| R | Del principi |
+| Esc | Torna al guió |
 
-## Dreceres de teclat
+## En proves
 
-- **Espai**: Inicia/Pausa la lectura
-- **Fletxes Amunt/Avall**: Augmentar/Disminuir velocitat
-- **Fletxes Esquerra/Dreta**: Reduir/Augmentar mida del text
-- **R**: Reiniciar el teleprompter
-- **Esc**: Sortir del mode presentació
+`?veu=1` ensenya el mode «Segueix la meva veu» als Ajustos, si el navegador té reconeixement de veu. No surt per defecte fins que s'hagi provat amb telèfons de debò.
 
-Aquest teleprompter web és una eina senzilla però potent per a creadors de contingut, periodistes, professors i qualsevol persona que necessiti llegir un text mentre es grava o fa una presentació.
+En canviar `styles.css` o `script.js`, puja el número de `?v=` a `index.html`.
